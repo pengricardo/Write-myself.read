@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>越南语学习翻译</title>
+  <meta name="description" content="面向中文母语者的越南语学习与翻译工具：翻译、发音、词汇、语法、闪卡复习、测验。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" data-goto="home">🇻🇳 越语通 <small>Học tiếng Việt</small></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" data-tab="home">首页</button>
+      <button class="tab" data-tab="translate">翻译</button>
+      <button class="tab" data-tab="pronounce">发音</button>
+      <button class="tab" data-tab="vocab">词汇</button>
+      <button class="tab" data-tab="grammar">语法</button>
+      <button class="tab" data-tab="review">复习 <span class="badge" id="badgeReview"></span></button>
+      <button class="tab" data-tab="quiz">测验</button>
+      <button class="tab" data-tab="book">生词本 <span class="badge alt" id="badgeBook"></span></button>
+      <button class="tab" data-tab="settings">设置</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 首页 -->
+    <section class="panel" id="panel-home">
+      <div class="hero">
+        <h1>Xin chào! 你好！</h1>
+        <p>专为中文母语者设计的越南语学习 + 翻译工具。建议路径：先学 <b>发音与声调</b> → 按主题积累 <b>词汇</b> → 每天 <b>复习</b> 闪卡 → 用 <b>翻译</b> 解决实际需求。</p>
+      </div>
+      <div class="stats" id="homeStats"></div>
+      <div class="grid3">
+        <button class="feature" data-goto="translate"><span>🔄</span><b>翻译</b><small>中/英 ⇄ 越，AI 逐词讲解</small></button>
+        <button class="feature" data-goto="pronounce"><span>🗣️</span><b>发音</b><small>6 个声调、字母、听音练习</small></button>
+        <button class="feature" data-goto="vocab"><span>📚</span><b>词汇</b><small>11 个主题，含汉越词</small></button>
+        <button class="feature" data-goto="grammar"><span>🧩</span><b>语法</b><small>8 个核心语法点</small></button>
+        <button class="feature" data-goto="review"><span>🃏</span><b>复习</b><small>间隔重复闪卡</small></button>
+        <button class="feature" data-goto="quiz"><span>✅</span><b>测验</b><small>看词、看义、听力三种模式</small></button>
+      </div>
+    </section>
+
+    <!-- 翻译 -->
+    <section class="panel" id="panel-translate" hidden>
+      <div class="card">
+        <div class="row between wrap">
+          <div class="row gap">
+            <select id="srcLang" aria-label="源语言">
+              <option value="auto">自动检测</option>
+              <option value="zh">中文</option>
+              <option value="vi">越南语</option>
+              <option value="en">English</option>
+            </select>
+            <button class="icon-btn" id="swapLang" title="交换语言" aria-label="交换语言">⇄</button>
+            <select id="tgtLang" aria-label="目标语言">
+              <option value="vi">越南语</option>
+              <option value="zh">中文</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="row gap engine">
+            <label><input type="radio" name="engine" value="free"> 免费引擎</label>
+            <label><input type="radio" name="engine" value="claude"> Claude AI（详解）</label>
+          </div>
+        </div>
+        <textarea id="srcText" rows="5" placeholder="输入要翻译的内容……（Ctrl/⌘ + Enter 翻译）"></textarea>
+        <div class="row between wrap">
+          <div class="dia-bar" title="点击插入越南语字母">
+            <button>ă</button><button>â</button><button>đ</button><button>ê</button><button>ô</button><button>ơ</button><button>ư</button>
+          </div>
+          <label class="small muted"><input type="checkbox" id="telexToggle"> Telex 输入（如 vieejt → việt）</label>
+          <span class="small muted"><span id="charCount">0</span> 字</span>
+        </div>
+        <div class="row gap">
+          <button class="btn primary" id="btnTranslate">翻译</button>
+          <button class="btn" id="btnClear">清空</button>
+        </div>
+        <div id="result" class="result"></div>
+      </div>
+      <div class="card">
+        <div class="row between"><h3>最近翻译</h3><button class="btn small" id="btnClearHistory">清空记录</button></div>
+        <ul class="history" id="historyList"></ul>
+      </div>
+    </section>
+
+    <!-- 发音 -->
+    <section class="panel" id="panel-pronounce" hidden>
+      <div class="card">
+        <h2>六个声调</h2>
+        <p class="muted">越南语是声调语言，同一个音节声调不同意思完全不同。以下以北方（河内）标准音为准。</p>
+        <div class="tone-grid" id="toneGrid"></div>
+      </div>
+      <div class="card">
+        <h2>听音辨调练习</h2>
+        <div class="row gap"><button class="btn primary" id="btnTonePlay">🔊 播放</button><button class="btn" id="btnToneNew">下一题</button></div>
+        <p id="toneFeedback" class="muted">点击「播放」开始</p>
+        <div class="tone-options" id="toneOptions"></div>
+      </div>
+      <div class="card">
+        <h2>字母表（29 个）</h2>
+        <p class="muted">点击字母试听。没有 f、j、w、z；多了 ă â đ ê ô ơ ư。</p>
+        <div class="letter-grid" id="letterGrid"></div>
+      </div>
+      <div class="card">
+        <h2>复合辅音</h2>
+        <div class="table-wrap"><table><thead><tr><th>组合</th><th>音标</th><th>发音要点</th><th>例词</th></tr></thead><tbody id="clusterTable"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Telex 输入法速查</h2>
+        <div class="table-wrap"><table>
+          <tr><th>按键</th><td>aa→â</td><td>aw→ă</td><td>ee→ê</td><td>oo→ô</td><td>ow→ơ</td><td>uw→ư</td><td>dd→đ</td></tr>
+          <tr><th>声调</th><td>s 锐 á</td><td>f 玄 à</td><td>r 问 ả</td><td>x 跌 ã</td><td>j 重 ạ</td><td>z 去调</td><td></td></tr>
+        </table></div>
+        <p class="muted small">例：Vieetj Nam → Việt Nam；camr own → cảm ơn</p>
+      </div>
+    </section>
+
+    <!-- 词汇 -->
+    <section class="panel" id="panel-vocab" hidden>
+      <div class="vocab-layout">
+        <aside class="topic-list" id="topicList"></aside>
+        <div class="card" id="topicWords"></div>
+      </div>
+    </section>
+
+    <!-- 语法 -->
+    <section class="panel" id="panel-grammar" hidden>
+      <div class="grammar" id="grammarList"></div>
+    </section>
+
+    <!-- 复习 -->
+    <section class="panel" id="panel-review" hidden>
+      <div class="card narrow">
+        <div class="row between">
+          <h2>闪卡复习</h2>
+          <select id="reviewDir" aria-label="方向">
+            <option value="vi">越 → 中</option>
+            <option value="zh">中 → 越</option>
+          </select>
+        </div>
+        <div id="cardArea"></div>
+        <p class="muted small center">快捷键：空格 显示答案；1-4 评分。系统按记忆程度自动安排下次复习时间。</p>
+      </div>
+    </section>
+
+    <!-- 测验 -->
+    <section class="panel" id="panel-quiz" hidden>
+      <div class="card narrow">
+        <h2>测验</h2>
+        <div class="row gap wrap">
+          <select id="quizSource" aria-label="题库"></select>
+          <select id="quizMode" aria-label="模式">
+            <option value="vi2zh">看越南语选中文</option>
+            <option value="zh2vi">看中文选越南语</option>
+            <option value="listen">听力：听音选中文</option>
+          </select>
+          <button class="btn primary" id="btnQuizStart">开始</button>
+        </div>
+        <div id="quizArea"></div>
+      </div>
+    </section>
+
+    <!-- 生词本 -->
+    <section class="panel" id="panel-book" hidden>
+      <div class="card">
+        <div class="row between wrap">
+          <h2>生词本</h2>
+          <div class="row gap">
+            <button class="btn small" id="btnExport">导出</button>
+            <label class="btn small">导入<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+          </div>
+        </div>
+        <form class="row gap wrap" id="formAdd">
+          <input id="newVi" placeholder="越南语（支持 Telex）" required>
+          <input id="newZh" placeholder="中文释义" required>
+          <button class="btn primary">添加</button>
+        </form>
+        <div class="row between wrap">
+          <input id="bookSearch" type="search" placeholder="搜索（可不带声调）">
+          <span class="muted small" id="bookCount"></span>
+        </div>
+        <div class="word-list" id="bookList"></div>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="panel" id="panel-settings" hidden>
+      <div class="card narrow">
+        <h2>Claude AI 翻译</h2>
+        <p class="muted small">AI 引擎提供更地道的译文、逐词拆解、发音提示和语法讲解。需要你自己的 Anthropic API Key（在 console.anthropic.com 获取）。Key 只保存在本机浏览器中，请求直接发往 Anthropic，不经过任何其他服务器。请勿在公用电脑上保存。</p>
+        <form id="formSettings">
+          <label>API Key<input id="setKey" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
+          <label>模型
+            <select id="setModel">
+              <option value="claude-opus-5-5">Claude Opus 5.5（默认，质量最高）</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5（更快更省）</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5（最便宜）</option>
+            </select>
+          </label>
+          <label>思考深度
+            <select id="setEffort">
+              <option value="low">low（快，日常翻译足够）</option>
+              <option value="medium">medium</option>
+              <option value="high">high（长文/正式文件）</option>
+            </select>
+          </label>
+          <button class="btn primary">保存</button>
+        </form>
+      </div>
+      <div class="card narrow">
+        <h2>语音</h2>
+        <p class="muted small" id="voiceHint"></p>
+        <label>语速 <span id="rateVal"></span><input type="range" id="setRate" min="0.5" max="1.2" step="0.05"></label>
+        <button class="btn" id="btnTestVoice">🔊 试听</button>
+        <p class="muted small">Windows：设置 → 时间和语言 → 语音 → 添加越南语。macOS/iOS：辅助功能 → 朗读内容 → 声音 → 越南语。Android：TTS 设置中下载越南语。</p>
+      </div>
+      <div class="card narrow">
+        <h2>数据</h2>
+        <p class="muted small">学习记录保存在本机浏览器。换设备前请在「生词本」导出。</p>
+        <button class="btn danger" id="btnReset">清空学习记录</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/telex.js"></script>
+  <script src="js/translate.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
